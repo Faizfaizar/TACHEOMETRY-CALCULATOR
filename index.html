@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tacheometry Traverse Calculator</title>
+<style>
+  :root{
+    --ink:#16232f;
+    --paper:#eef1ea;
+    --panel:#1c2b3a;
+    --rule:#3d5266;
+    --accent:#c4622d;
+    --accent-soft:#e8b393;
+    --ok:#5a8a6b;
+    --mono: 'IBM Plex Mono', 'Courier New', monospace;
+    --sans: 'IBM Plex Sans', Arial, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      linear-gradient(var(--paper), var(--paper)),
+      repeating-linear-gradient(0deg, rgba(61,82,102,0.08) 0 1px, transparent 1px 28px),
+      repeating-linear-gradient(90deg, rgba(61,82,102,0.08) 0 1px, transparent 1px 28px);
+    font-family: var(--sans);
+    color:var(--ink);
+    min-height:100vh;
+  }
+  header{
+    background:var(--panel);
+    color:var(--paper);
+    padding:36px 24px 28px;
+    border-bottom:4px solid var(--accent);
+  }
+  header .eyebrow{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--accent-soft);
+    margin:0 0 8px;
+  }
+  header h1{
+    margin:0;
+    font-size:clamp(28px,4vw,42px);
+    font-weight:700;
+    letter-spacing:-0.01em;
+  }
+  header p{
+    margin:10px 0 0;
+    max-width:640px;
+    color:#c6d2dc;
+    font-size:15px;
+    line-height:1.5;
+  }
+  main{
+    max-width:1100px;
+    margin:0 auto;
+    padding:32px 24px 80px;
+  }
+  .card{
+    background:#fff;
+    border:1px solid var(--rule);
+    border-radius:2px;
+    padding:24px;
+    margin-bottom:28px;
+    box-shadow: 4px 4px 0 rgba(28,43,58,0.08);
+  }
+  .card h2{
+    font-family:var(--mono);
+    font-size:13px;
+    text-transform:uppercase;
+    letter-spacing:.14em;
+    color:var(--panel);
+    margin:0 0 16px;
+    padding-bottom:10px;
+    border-bottom:2px solid var(--ink);
+  }
+  .dropzone{
+    border:2px dashed var(--rule);
+    border-radius:2px;
+    padding:32px;
+    text-align:center;
+    cursor:pointer;
+    transition:border-color .15s, background .15s;
+  }
+  .dropzone:hover, .dropzone.drag{
+    border-color:var(--accent);
+    background:#fdf6f1;
+  }
+  .dropzone input{display:none;}
+  .dropzone .big{
+    font-size:16px;
+    font-weight:600;
+    margin-bottom:4px;
+  }
+  .dropzone .small{
+    font-family:var(--mono);
+    font-size:12.5px;
+    color:#6b7c8a;
+  }
+  .format-toggle{
+    margin-top:16px;
+    font-family:var(--mono);
+    font-size:12.5px;
+  }
+  .format-toggle summary{cursor:pointer;color:var(--panel);}
+  pre.format{
+    background:var(--ink);
+    color:#dce7ee;
+    padding:14px 16px;
+    border-radius:2px;
+    overflow-x:auto;
+    font-size:12.5px;
+    line-height:1.6;
+    margin-top:10px;
+  }
+  button.primary{
+    font-family:var(--sans);
+    font-weight:600;
+    font-size:14px;
+    background:var(--accent);
+    color:#fff;
+    border:none;
+    padding:11px 20px;
+    border-radius:2px;
+    cursor:pointer;
+  }
+  button.primary:hover{background:#a94e21;}
+  button.ghost{
+    font-family:var(--sans);
+    font-weight:600;
+    font-size:13px;
+    background:transparent;
+    color:var(--panel);
+    border:1.5px solid var(--panel);
+    padding:9px 16px;
+    border-radius:2px;
+    cursor:pointer;
+    margin-left:10px;
+  }
+  button.ghost:hover{background:var(--panel);color:#fff;}
+  .actions{margin-top:16px;display:flex;align-items:center;flex-wrap:wrap;gap:8px;}
+  .status{
+    font-family:var(--mono);
+    font-size:12.5px;
+    margin-top:12px;
+  }
+  .status.err{color:#a3352b;}
+  .status.ok{color:var(--ok);}
+  .summary-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+    gap:14px;
+    margin-bottom:18px;
+  }
+  .stat{
+    font-family:var(--mono);
+    border-left:3px solid var(--accent);
+    padding:6px 0 6px 12px;
+  }
+  .stat .label{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:#6b7c8a;}
+  .stat .value{font-size:19px;font-weight:600;color:var(--ink);}
+  table{
+    width:100%;
+    border-collapse:collapse;
+    font-family:var(--mono);
+    font-size:12.5px;
+  }
+  thead th{
+    background:var(--panel);
+    color:var(--paper);
+    text-align:left;
+    padding:8px 10px;
+    white-space:nowrap;
+    font-weight:600;
+  }
+  thead tr.sub th{
+    background:#2a3d4f;
+    font-size:11px;
+    padding:4px 10px;
+  }
+  tbody td{
+    padding:7px 10px;
+    border-bottom:1px solid #dfe4e0;
+    white-space:nowrap;
+  }
+  tbody tr:nth-child(even){background:#f7f8f4;}
+  tbody tr.station-row{background:var(--accent-soft);font-weight:600;}
+  .table-wrap{overflow-x:auto;border:1px solid var(--rule);}
+  footer{
+    text-align:center;
+    font-family:var(--mono);
+    font-size:11.5px;
+    color:#6b7c8a;
+    padding:20px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <p class="eyebrow">Field data &rarr; coordinates</p>
+  <h1>Tacheometry Traverse Calculator</h1>
+  <p>Upload a station observation file and get northing, easting and reduced level for every point &mdash; computed instantly in your browser, nothing uploaded to a server.</p>
+</header>
+
+<main>
+
+  <div class="card">
+    <h2>01 &middot; Load Data</h2>
+    <div class="dropzone" id="dropzone">
+      <input type="file" id="fileInput" accept=".txt">
+      <div class="big">Click to choose a file, or drag one here</div>
+      <div class="small">expects a plain .txt file &mdash; see format below</div>
+    </div>
+
+    <details class="format-toggle">
+      <summary>Expected file format</summary>
+      <pre class="format">n
+station_no  station_RL  instrument_height
+northing  easting
+point  D  M  S  D2  M2  S2  slope_distance  target_height
+... (n lines) ...
+
+e.g.
+3
+1 23.536 1.560
+1000.000 1000.000
+1001 23 34 45 45 56 23 23.456 1.234
+1002 130 12 10 3 20 15 30.200 1.500
+1003 210 45 30 -5 10 20 28.900 1.200</pre>
+    </details>
+
+    <div class="actions">
+      <button class="primary" id="loadSampleBtn">Load sample data</button>
+    </div>
+    <div class="status" id="status"></div>
+  </div>
+
+  <div class="card" id="resultsCard" style="display:none;">
+    <h2>02 &middot; Report</h2>
+    <div class="summary-grid" id="summaryGrid"></div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>PT</th><th colspan="3">Bearing</th><th colspan="3">Vertical</th>
+            <th>Slope</th><th>TargetHt</th><th>Horz</th><th>HtDiff</th>
+            <th>Lat</th><th>Dep</th><th>Northing</th><th>Easting</th><th>Height</th>
+          </tr>
+          <tr class="sub">
+            <th></th><th>D</th><th>M</th><th>S</th><th>D2</th><th>M2</th><th>S2</th>
+            <th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th>
+          </tr>
+        </thead>
+        <tbody id="resultsBody"></tbody>
+      </table>
+    </div>
+    <div class="actions">
+      <button class="primary" id="downloadBtn">Download output.txt</button>
+    </div>
+  </div>
+
+</main>
+
+<footer>runs entirely client-side &middot; no data leaves your browser</footer>
+
+<script>
+const SAMPLE = `3
+1 23.536 1.560
+1000.000 1000.000
+1001 23 34 45 45 56 23 23.456 1.234
+1002 130 12 10 3 20 15 30.200 1.500
+1003 210 45 30 -5 10 20 28.900 1.200
+`;
+
+const dropzone = document.getElementById('dropzone');
+const fileInput = document.getElementById('fileInput');
+const statusEl = document.getElementById('status');
+const resultsCard = document.getElementById('resultsCard');
+const resultsBody = document.getElementById('resultsBody');
+const summaryGrid = document.getElementById('summaryGrid');
+const downloadBtn = document.getElementById('downloadBtn');
+
+let lastReportText = '';
+
+dropzone.addEventListener('click', () => fileInput.click());
+dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('drag'); });
+dropzone.addEventListener('dragleave', () => dropzone.classList.remove('drag'));
+dropzone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropzone.classList.remove('drag');
+  if (e.dataTransfer.files.length) readFile(e.dataTransfer.files[0]);
+});
+fileInput.addEventListener('change', e => {
+  if (e.target.files.length) readFile(e.target.files[0]);
+});
+document.getElementById('loadSampleBtn').addEventListener('click', () => {
+  processText(SAMPLE);
+});
+
+function readFile(file){
+  const reader = new FileReader();
+  reader.onload = e => processText(e.target.result);
+  reader.onerror = () => showError('Could not read that file.');
+  reader.readAsText(file);
+}
+
+function showError(msg){
+  statusEl.textContent = msg;
+  statusEl.className = 'status err';
+  resultsCard.style.display = 'none';
+}
+
+function processText(text){
+  try {
+    const tokens = text.trim().split(/\s+/).map(Number);
+    let idx = 0;
+    const next = () => {
+      if (idx >= tokens.length || Number.isNaN(tokens[idx])) {
+        throw new Error('Ran out of data, or a non-numeric value was found. Check the file matches the expected format.');
+      }
+      return tokens[idx++];
+    };
+
+    const n = next();
+    const stationNo = next();
+    const stationRL = next();
+    const instHeight = next();
+    const startN = next();
+    const startE = next();
+
+    const points = [];
+    let totalDistance = 0;
+
+    for (let i = 0; i < n; i++) {
+      const point = next();
+      const bd = next(), bm = next(), bs = next();
+      const vd = next(), vm = next(), vs = next();
+      const slopeDist = next();
+      const targetHeight = next();
+
+      const bearing = bd + (bm/60) + (bs/3600);
+      const vertical = (vd < 0 ? -1 : 1) * (Math.abs(vd) + (vm/60) + (vs/3600));
+
+      const vRad = vertical * Math.PI/180;
+      const bRad = bearing * Math.PI/180;
+
+      const horz = slopeDist * Math.cos(vRad);
+      const heightDiff = slopeDist * Math.sin(vRad) + instHeight - targetHeight;
+      const lat = horz * Math.cos(bRad);
+      const dep = horz * Math.sin(bRad);
+
+      totalDistance += horz;
+
+      const north = startN + lat;
+      const east = startE + dep;
+      const RL = stationRL + heightDiff;
+
+      points.push({point,bd,bm,bs,vd,vm,vs,slopeDist,targetHeight,horz,heightDiff,lat,dep,north,east,RL});
+    }
+
+    render(stationNo, stationRL, instHeight, startN, startE, totalDistance, points);
+    statusEl.textContent = `Loaded ${n} point(s) successfully.`;
+    statusEl.className = 'status ok';
+
+  } catch (err) {
+    showError(err.message);
+  }
+}
+
+function f(x, d=3){ return Number(x).toFixed(d); }
+
+function render(stationNo, stationRL, instHeight, startN, startE, totalDistance, points){
+  resultsCard.style.display = 'block';
+
+  summaryGrid.innerHTML = `
+    <div class="stat"><div class="label">Station</div><div class="value">${stationNo}</div></div>
+    <div class="stat"><div class="label">Station RL</div><div class="value">${f(stationRL)}</div></div>
+    <div class="stat"><div class="label">Instrument Ht</div><div class="value">${f(instHeight)}</div></div>
+    <div class="stat"><div class="label">Total Distance</div><div class="value">${f(totalDistance)} m</div></div>
+  `;
+
+  let rows = `<tr class="station-row">
+    <td>${stationNo}</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>
+    <td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>
+    <td>${f(startN)}</td><td>${f(startE)}</td><td>${f(stationRL)}</td>
+  </tr>`;
+
+  points.forEach(p => {
+    rows += `<tr>
+      <td>${p.point}</td><td>${p.bd}</td><td>${p.bm}</td><td>${p.bs}</td>
+      <td>${p.vd}</td><td>${p.vm}</td><td>${p.vs}</td>
+      <td>${f(p.slopeDist)}</td><td>${f(p.targetHeight)}</td>
+      <td>${f(p.horz)}</td><td>${f(p.heightDiff)}</td>
+      <td>${f(p.lat,4)}</td><td>${f(p.dep,4)}</td>
+      <td>${f(p.north)}</td><td>${f(p.east)}</td><td>${f(p.RL)}</td>
+    </tr>`;
+  });
+
+  resultsBody.innerHTML = rows;
+
+  // Build plain-text report for download, matching the Java console/file output style
+  let txt = 'Trigonometric Leveling / Tacheometry Report\n';
+  txt += `Station : ${stationNo}   RL : ${f(stationRL)}   Instrument Height : ${f(instHeight)}\n`;
+  txt += `Total Distance : ${f(totalDistance)} m\n`;
+  txt += '-'.repeat(114) + '\n';
+  txt += 'PT    Bearing         Vertical         Slope    TargetHt Horz     HtDiff   Lat      Dep      Northing    Easting     Height\n';
+  txt += '      D   M   S       D2   M2  S2\n';
+  txt += '-'.repeat(114) + '\n';
+  txt += `${stationNo}     -   -   -       -    -   -       -        -        -        -        -        -        ${f(startN)}    ${f(startE)}    ${f(stationRL)}\n`;
+  points.forEach(p => {
+    txt += `${p.point}  ${p.bd}   ${p.bm}   ${p.bs}       ${p.vd}    ${p.vm}   ${p.vs}      ${f(p.slopeDist)}   ${f(p.targetHeight)}    ${f(p.horz)}   ${f(p.heightDiff)}    ${f(p.lat,4)}   ${f(p.dep,4)}   ${f(p.north)}    ${f(p.east)}    ${f(p.RL)}\n`;
+  });
+  lastReportText = txt;
+}
+
+downloadBtn.addEventListener('click', () => {
+  if (!lastReportText) return;
+  const blob = new Blob([lastReportText], {type:'text/plain'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'output.txt';
+  a.click();
+  URL.revokeObjectURL(url);
+});
+</script>
+
+</body>
+</html>
